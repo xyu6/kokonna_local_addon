@@ -1,0 +1,27 @@
+name: KoKonna LAN Uploader
+version: "1.0.0"
+slug: kokonna_lan_uploader
+description: Upload photos to a KoKonna frame over your local network.
+url: https://kokonna.art/pages/openapi#local-api
+startup: application
+boot: auto
+init: false
+arch:
+  - aarch64
+  - amd64
+  - armhf
+  - armv7
+  - i386
+ports:
+  8099/tcp: 8099
+ports_description:
+  8099/tcp: LAN photo upload page
+webui: http://[HOST]:[PORT:8099]
+options:
+  frame_url: http://192.168.1.50
+  token: ""
+  max_upload_mb: 16
+schema:
+  frame_url: str
+  token: password
+  max_upload_mb: int(1,16)

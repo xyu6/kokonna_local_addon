@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KoKonna 图片上传</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17202a;background:#f2f5f6}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px}.card{width:min(100%,520px);background:white;border-radius:18px;padding:28px;box-shadow:0 12px 40px #18313b16}h1{margin:0 0 8px;font-size:1.5rem}p{color:#52616a;line-height:1.6}.drop{display:grid;place-items:center;min-height:190px;border:2px dashed #aab9bf;border-radius:14px;padding:20px;text-align:center;cursor:pointer;background:#fafcfc}.drop:hover,.drop.drag{border-color:#148b82;background:#effaf8}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.filename{margin:10px 0;color:#52616a;overflow-wrap:anywhere}.options{display:flex;align-items:center;gap:8px;margin:16px 0}button{width:100%;padding:13px;border:0;border-radius:10px;background:#087f76;color:white;font-size:1rem;font-weight:650;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.status{margin-top:16px;white-space:pre-wrap;overflow-wrap:anywhere}.hint{font-size:.88rem}
+  </style>
+</head>
+<body><main class="card">
+  <h1>KoKonna 图片上传</h1>
+  <p>选择 JPEG 图片，通过本地网络发送到相框。相框需要处于 Local API 唤醒窗口。</p>
+  <form id="form">
+    <label class="drop" id="drop">点击选择，或将 JPEG 图片拖到这里<input id="image" type="file" name="image" accept=".jpg,.jpeg,image/jpeg" required></label>
+    <div class="filename" id="filename">尚未选择图片</div>
+    <label class="options"><input type="checkbox" name="show" checked> 上传后立即显示</label>
+    <button id="submit" type="submit">上传到相框</button>
+  </form>
+  <div class="status" id="status" role="status"></div>
+  <p class="hint">KoKonna Local API 限制单张图片不超过 16 MiB。睡眠中的相框无法被 HTTP 请求唤醒。</p>
+</main>
+<script>
+const form=document.querySelector('#form'),file=document.querySelector('#image'),drop=document.querySelector('#drop'),status=document.querySelector('#status'),button=document.querySelector('#submit');
+function setFiles(files){if(files&&files.length){const dt=new DataTransfer();dt.items.add(files[0]);file.files=dt.files;document.querySelector('#filename').textContent=files[0].name}}
+file.addEventListener('change',()=>setFiles(file.files));for(const event of ['dragenter','dragover'])drop.addEventListener(event,e=>{e.preventDefault();drop.classList.add('drag')});for(const event of ['dragleave','drop'])drop.addEventListener(event,e=>{e.preventDefault();drop.classList.remove('drag')});drop.addEventListener('drop',e=>setFiles(e.dataTransfer.files));
+form.addEventListener('submit',async e=>{e.preventDefault();const image=file.files[0];if(!image)return;if(!/\.jpe?g$/i.test(image.name)){status.textContent='请选择 JPEG 图片';return}const body=new FormData();body.append('image',image,image.name);button.disabled=true;status.textContent='正在上传…';try{const response=await fetch('/upload?show='+(form.elements.show.checked?'1':'0'),{method:'POST',body});const result=await response.json();if(!response.ok)throw new Error(result.detail||result.error||'上传失败');status.textContent='上传成功：'+(result.result.file||image.name)+(form.elements.show.checked?'，已请求显示':'，已保存');}catch(err){status.textContent='上传失败：'+err.message;}finally{button.disabled=false}});
+</script></body></html>
